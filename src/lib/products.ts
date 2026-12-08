@@ -97,6 +97,7 @@ export const PRODUCTS: Product[] = [
   },
   { id: "five-seed-mix", name: "Organic Five-Seed Superfood Mix", category: "Seeds", priceUSD: 16.50, priceRange: "14.50 - 18.50", image: "/products/five-seed-mix.jpg", description: "Nutrient-dense blend of raw pumpkin seeds, sunflower seeds, brown flax seeds, white sesame seeds, and chia seeds. Triple-cleaned and naturally sun-dried to preserve omega-3 fatty acids, plant protein, dietary fiber, and essential minerals. Ideal for daily snacking, smoothies, and healthy baking." },
   { id: "money-plant-neon-self-watering", name: "Money Plant Neon (Small) with Self-Watering Pot", category: "Plants", priceUSD: 6.99, unit: "Pot", unitLong: "1 Live Plant + Self-Watering Pot", image: "/products/money-plant-neon-self-watering.jpg", description: "Vibrant Neon Money Plant (Epipremnum aureum 'Neon') in a compact self-watering pot. Features bright chartreuse-green heart-shaped foliage that thrives in low to bright indirect indoor light with minimal maintenance." },
+  { id: "indoor-money-plant-pot", name: "Indoor Money Plant with Decorative Pot", category: "Plants", priceUSD: 8.99, priceRange: "7.50 - 10.50", unit: "Pot", unitLong: "1 Live Plant + Decorative Pot", image: "/products/indoor-money-plant-pot.jpg", description: "Healthy, lush indoor Money Plant (Pothos) potted in a stylish decorative planter. Naturally air-purifying, easy to care for, and ideal for home desks, living rooms, and corporate gifting." },
 ];
 
 
