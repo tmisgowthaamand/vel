@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PRODUCTS } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
+import { apiPost, hasApiUrl } from "@/lib/api/client";
 import { Send, CheckCircle2, Building2, ClipboardList, Package, ArrowLeft } from "lucide-react";
 import { z } from "zod";
 
@@ -43,7 +44,7 @@ function Enquiry() {
     setSubmitting(true);
 
     try {
-      const { error: insertError } = await supabase.from("enquiries").insert({
+      const enquiryPayload = {
         name: form.name.trim(),
         company: form.company.trim() || null,
         email: form.email.trim(),
@@ -52,10 +53,16 @@ function Enquiry() {
         product: form.product,
         qty: form.qty.trim(),
         message: form.message.trim() || null,
-      });
+      };
 
-      if (insertError) {
-        throw new Error(insertError.message || "Failed to submit enquiry.");
+      if (hasApiUrl()) {
+        await apiPost("/api/enquiries", enquiryPayload);
+      } else {
+        const { error: insertError } = await supabase.from("enquiries").insert(enquiryPayload);
+
+        if (insertError) {
+          throw new Error(insertError.message || "Failed to submit enquiry.");
+        }
       }
 
       const text =

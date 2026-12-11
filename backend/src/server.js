@@ -5,6 +5,8 @@ import helmet from 'helmet';
 import connectDB from './config/database.js';
 import testDataRoutes from './routes/testDataRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
+import enquiryRoutes from './routes/enquiryRoutes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 // Load environment variables
@@ -18,8 +20,23 @@ connectDB();
 
 // Middleware
 app.use(helmet()); // Security headers
+
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()) : []),
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || '*',
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.length === 0) {
+      return callback(null, process.env.NODE_ENV !== 'production');
+    }
+    if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy: origin ${origin} not allowed`));
+  },
   credentials: true,
 }));
 app.use(express.json()); // Parse JSON bodies
@@ -40,6 +57,15 @@ app.get('/', (req, res) => {
   });
 });
 
+app.get('/health', (req, res) => {
+  res.json({
+    success: true,
+    status: 'healthy',
+    database: 'connected',
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
@@ -52,6 +78,8 @@ app.get('/api/health', (req, res) => {
 // API Routes
 app.use('/api/testdata', testDataRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/enquiries', enquiryRoutes);
 
 // Error handling
 app.use(notFound);

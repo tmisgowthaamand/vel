@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useShop } from "@/context/ShopContext";
 import { supabase } from "@/lib/supabase";
+import { apiPost, hasApiUrl } from "@/lib/api/client";
 import { ArrowLeft, CreditCard, Smartphone, Banknote, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
@@ -50,7 +51,7 @@ function CheckoutPage() {
 
         setSubmitting(true);
         try {
-            const { error: insertError } = await supabase.from("orders").insert({
+            const orderPayload = {
                 customer_name: form.name.trim(),
                 email: form.email.trim() || null,
                 phone: normalizedPhone,
@@ -67,10 +68,16 @@ function CheckoutPage() {
                     qty: item.qty,
                     priceUSD: item.product.priceUSD,
                 })),
-            });
+            };
 
-            if (insertError) {
-                throw new Error(insertError.message || "Failed to save order details.");
+            if (hasApiUrl()) {
+                await apiPost("/api/orders", orderPayload);
+            } else {
+                const { error: insertError } = await supabase.from("orders").insert(orderPayload);
+
+                if (insertError) {
+                    throw new Error(insertError.message || "Failed to save order details.");
+                }
             }
 
             setPlaced(true);
